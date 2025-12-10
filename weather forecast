@@ -1,0 +1,114 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX 5   
+
+
+typedef struct {
+    float data[MAX];
+    int front, rear;
+} CircularQueue;
+
+
+void init(CircularQueue *q) {
+    q->front = -1;
+    q->rear = -1;
+}
+
+
+int isEmpty(CircularQueue *q) {
+    return q->front == -1;
+}
+
+
+int isFull(CircularQueue *q) {
+    return (q->front == (q->rear + 1) % MAX);
+}
+
+
+void addTemperature(CircularQueue *q, float temp) {
+    if (isFull(q)) {
+        printf("Queue is Full! Oldest data overwritten.\n");
+        q->front = (q->front + 1) % MAX;  
+    }
+
+    if (isEmpty(q)) {
+        q->front = 0;
+        q->rear = 0;
+    } else {
+        q->rear = (q->rear + 1) % MAX;
+    }
+
+    q->data[q->rear] = temp;
+    printf("Temperature Added: %.2f°C\n", temp);
+}
+
+
+void latestTemperature(CircularQueue *q) {
+    if (isEmpty(q)) {
+        printf("No weather data available.\n");
+        return;
+    }
+    printf("Latest Temperature: %.2f°C\n", q->data[q->rear]);
+}
+
+
+void display(CircularQueue *q) {
+    if (isEmpty(q)) {
+        printf("No data stored.\n");
+        return;
+    }
+
+    printf("\nWeather Data in Circular Queue:\n");
+    int i = q->front;
+
+    while (1) {
+        printf("%.2f°C  ", q->data[i]);
+        if (i == q->rear) break;
+        i = (i + 1) % MAX;
+    }
+    printf("\n");
+}
+
+int main() {
+    CircularQueue q;
+    init(&q);
+
+    int choice;
+    float temp;
+
+    while (1) {
+        printf("\n===== WEATHER FORECAST SIMULATION  =====\n");
+        printf("1. Add Temperature\n");
+        printf("2. Show Latest Temperature\n");
+        printf("3. Display All Stored Data\n");
+        printf("4. Exit\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                printf("Enter Temperature (°C): ");
+                scanf("%f", &temp);
+                addTemperature(&q, temp);
+                break;
+
+            case 2:
+                latestTemperature(&q);
+                break;
+
+            case 3:
+                display(&q);
+                break;
+
+            case 4:
+                printf("Exiting...\n");
+                exit(0);
+
+            default:
+                printf("Invalid choice! Try again.\n");
+        }
+    }
+
+    return 0;
+}
